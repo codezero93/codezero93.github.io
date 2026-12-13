@@ -10,7 +10,7 @@ export const siteConfig = {
 
   // Intro paragraph. Text inside **double stars** is shown in bold.
   intro:
-    "I'm a **Mobile Application Developer** and **Solution Architect** with 9+ years of shipping production apps across Android, iOS, web, and desktop, and designing the AWS cloud systems behind them. I specialize in Flutter and native Kotlin and Swift, with apps reaching 100K+ downloads across stores and a 27% cut in AWS infrastructure costs. I'm currently focused on **agentic AI**, building LLM-powered features into real products.",
+    "I'm a **Lead Mobile App Developer** & **Solution Architect**, focused on **agentic AI**. My background is in mobile app development, solution architecture, backend services, and cloud infrastructure on AWS.",
 
   // Optional photo: put it at public/profile.jpg and set "/profile.jpg". "" shows your initials.
   photo: "",
