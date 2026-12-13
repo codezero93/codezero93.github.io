@@ -1,0 +1,442 @@
+---
+// A tiny 2D office where AI agents work a task pipeline:
+// planner → research → coder → tester → reviewer → deploy.
+// Each agent works at its desk, then walks the document to the next desk.
+// The whiteboard tracks tasks from To do → Doing → Done. Click to add a task.
+---
+
+<button type="button" class="art group relative w-full cursor-pointer" aria-label="Give the agents a new task" title="Give the agents a new task">
+  <canvas width="1000" height="1000" class="w-full text-accent" aria-hidden="true"></canvas>
+  <span class="round absolute right-0 bottom-[1%] h-10! w-10! bg-bg text-muted group-hover:border-faint group-hover:text-fg">
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true">
+      <path d="M12 5v14M5 12h14" />
+    </svg>
+  </span>
+</button>
+
+<script>
+  type State = "idle" | "working" | "toNext" | "back";
+  type Agent = {
+    name: string;
+    verb: string;
+    hair: number; // hairstyle 0..2
+    desk: { x: number; y: number };
+    x: number;
+    y: number;
+    state: State;
+    work: number;
+    queue: number[]; // task ids waiting at this desk
+    task: number; // current task id (-1 none)
+    facing: number;
+    step: number; // walk cycle
+    done: number; // seconds to show "✓ done"
+  };
+  type Card = { id: number; col: number; x: number; y: number };
+
+  const button = document.querySelector<HTMLButtonElement>(".art")!;
+  const canvas = button.querySelector("canvas")!;
+  const ctx = canvas.getContext("2d")!;
+  const still = matchMedia("(prefers-reduced-motion: reduce)");
+
+  const roles: [string, string][] = [
+    ["planner", "planning…"],
+    ["research", "searching…"],
+    ["coder", "writing code…"],
+    ["tester", "running tests…"],
+    ["reviewer", "reviewing PR…"],
+    ["deploy", "shipping…"],
+  ];
+  const deskSpots = [
+    { x: 150, y: 610 }, { x: 460, y: 610 }, { x: 770, y: 610 },
+    { x: 150, y: 900 }, { x: 460, y: 900 }, { x: 770, y: 900 },
+  ];
+  const agents: Agent[] = roles.map(([name, verb], i) => ({
+    name, verb, hair: i % 3,
+    desk: deskSpots[i],
+    x: deskSpots[i].x, y: deskSpots[i].y,
+    state: "idle", work: 0, queue: [], task: -1, facing: 1, step: 0, done: 0,
+  }));
+
+  let cards: Card[] = [];
+  let nextId = 1;
+  let autoTask = 0.5;
+  let time = 0;
+  let last = 0;
+  let frame = 0;
+  let visible = false;
+  let col = { accent: "#2357f0", fg: "#191917", faint: "#75736d", bg: "#f8f7f3", surface: "#eeede8", line: "#e0dfd9" };
+
+  function readColors() {
+    const css = getComputedStyle(document.documentElement);
+    const v = (n: string, d: string) => css.getPropertyValue(n).trim() || d;
+    col = {
+      accent: getComputedStyle(canvas).color,
+      fg: v("--fg", col.fg), faint: v("--faint", col.faint), bg: v("--bg", col.bg),
+      surface: v("--surface", col.surface), line: v("--line", col.line),
+    };
+  }
+
+  // ── whiteboard cards ──
+  const BOARD = { x: 250, y: 70, w: 500, h: 250 };
+  function cardTarget(c: Card) {
+    const inCol = cards.filter((k) => k.col === c.col);
+    const i = inCol.indexOf(c);
+    return { x: BOARD.x + 28 + c.col * 160, y: BOARD.y + 62 + i * 40 };
+  }
+  function addTask() {
+    const id = nextId++;
+    const c: Card = { id, col: 0, x: 0, y: 0 };
+    cards.push(c);
+    Object.assign(c, cardTarget(c));
+    agents[0].queue.push(id);
+  }
+  function moveCard(id: number, to: number) {
+    const c = cards.find((k) => k.id === id);
+    if (!c) return;
+    cards = cards.filter((k) => k !== c);
+    c.col = to;
+    cards.push(c);
+    const done = cards.filter((k) => k.col === 2);
+    if (done.length > 4) cards = cards.filter((k) => k !== done[0]);
+  }
+
+  // ── simulation ──
+  const spot = (a: Agent) => ({ x: a.desk.x - 72, y: a.desk.y }); // standing spot beside a desk
+  function update(dt: number) {
+    time += dt;
+    autoTask -= dt;
+    const inFlight = cards.filter((c) => c.col < 2).length;
+    if (autoTask <= 0) {
+      if (inFlight < 3) addTask();
+      autoTask = 4 + Math.random() * 3;
+    }
+
+    agents.forEach((a, i) => {
+      a.done = Math.max(0, a.done - dt);
+      if (a.state === "idle" && a.queue.length) {
+        a.task = a.queue.shift()!;
+        a.state = "working";
+        a.work = 1.8 + Math.random() * 1.6;
+        if (i === 0) moveCard(a.task, 1);
+      } else if (a.state === "working") {
+        a.work -= dt;
+        if (a.work <= 0) {
+          a.done = 1.1;
+          if (i === agents.length - 1) {
+            moveCard(a.task, 2);
+            a.task = -1;
+            a.state = "idle";
+          } else {
+            a.state = "toNext";
+            const s = spot(a);
+            a.x = s.x; a.y = s.y;
+          }
+        }
+      } else if (a.state === "toNext" || a.state === "back") {
+        const goal = a.state === "toNext" ? spot(agents[i + 1]) : spot(a);
+        const dx = goal.x - a.x, dy = goal.y - a.y;
+        const dist = Math.hypot(dx, dy);
+        const speed = 230 * dt;
+        a.step += dt * 9;
+        if (Math.abs(dx) > 2) a.facing = Math.sign(dx);
+        if (dist <= speed) {
+          a.x = goal.x; a.y = goal.y;
+          if (a.state === "toNext") {
+            agents[i + 1].queue.push(a.task);
+            a.task = -1;
+            a.state = "back";
+          } else {
+            a.state = "idle";
+            a.facing = 1;
+            a.x = a.desk.x; a.y = a.desk.y;
+          }
+        } else {
+          a.x += (dx / dist) * speed;
+          a.y += (dy / dist) * speed;
+        }
+      }
+    });
+
+    for (const c of cards) {
+      const t = cardTarget(c);
+      const k = Math.min(1, dt * 6);
+      c.x += (t.x - c.x) * k;
+      c.y += (t.y - c.y) * k;
+    }
+  }
+
+  // ── drawing helpers ──
+  function line(points: number[][], color = col.fg, width = 3.2) {
+    ctx.strokeStyle = color;
+    ctx.lineWidth = width;
+    ctx.beginPath();
+    points.forEach(([x, y], i) => (i ? ctx.lineTo(x, y) : ctx.moveTo(x, y)));
+    ctx.stroke();
+  }
+  function roundRect(x: number, y: number, w: number, h: number, r: number) {
+    ctx.beginPath();
+    ctx.roundRect(x, y, w, h, r);
+  }
+
+  function drawHead(x: number, y: number, a: Agent, facing: number) {
+    ctx.fillStyle = col.bg;
+    ctx.strokeStyle = col.fg;
+    ctx.lineWidth = 3.2;
+    ctx.beginPath();
+    ctx.arc(x, y, 17, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+    // hair
+    ctx.fillStyle = col.fg;
+    ctx.beginPath();
+    if (a.hair === 0) ctx.arc(x - facing * 2, y - 4, 17, Math.PI * 1.05, Math.PI * 1.95);
+    else if (a.hair === 1) ctx.ellipse(x - facing * 6, y - 9, 15, 10, -facing * 0.3, 0, Math.PI * 2);
+    else ctx.arc(x - facing * 4, y - 6, 15, Math.PI * 0.9, Math.PI * 2.05);
+    ctx.fill();
+    // eye
+    ctx.beginPath();
+    ctx.arc(x + facing * 8, y + 1, 2.4, 0, Math.PI * 2);
+    ctx.fill();
+  }
+
+  function drawBubble(x: number, y: number, text: string, active: boolean) {
+    ctx.font = '500 21px "Geist Mono Variable", ui-monospace, monospace';
+    const w = ctx.measureText(text).width + 26;
+    const h = 36;
+    const bx = Math.min(Math.max(x - w / 2, 8), 992 - w);
+    ctx.fillStyle = active ? col.accent : col.bg;
+    ctx.strokeStyle = active ? col.accent : col.line;
+    ctx.lineWidth = 2;
+    roundRect(bx, y - h, w, h, 18);
+    ctx.fill();
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.moveTo(x - 7, y - 1);
+    ctx.lineTo(x, y + 9);
+    ctx.lineTo(x + 7, y - 1);
+    ctx.fill();
+    ctx.fillStyle = active ? col.bg : col.faint;
+    ctx.textAlign = "left";
+    ctx.fillText(text, bx + 13, y - 11);
+  }
+
+  // desk, chair, laptop — with the agent seated if they're at their desk
+  function drawDesk(a: Agent) {
+    const { x, y } = a.desk;
+    const top = y - 62;
+    const seated = a.state === "idle" || a.state === "working";
+    const working = a.state === "working";
+
+    // chair
+    line([[x - 72, y], [x - 60, y - 22], [x - 30, y - 22]], col.faint, 3);
+    line([[x - 45, y - 22], [x - 45, y - 48]], col.faint, 3);
+    line([[x - 75, y - 50], [x - 68, y - 115]], col.faint, 3);
+
+    if (seated) {
+      const bob = working ? Math.sin(time * 3) * 1.5 : 0;
+      // legs (seated)
+      line([[x - 50, y - 52], [x + 2, y - 52], [x + 4, y - 2], [x + 16, y - 2]]);
+      // torso
+      ctx.fillStyle = working ? col.accent : col.bg;
+      ctx.strokeStyle = col.fg;
+      ctx.lineWidth = 3.2;
+      roundRect(x - 66, y - 122 + bob, 36, 74, 14);
+      ctx.fill();
+      ctx.stroke();
+      drawHead(x - 44, y - 142 + bob, a, 1);
+    }
+
+    // desk
+    line([[x - 5, top], [x + 125, top]], col.fg, 4);
+    line([[x + 10, top], [x + 10, y]], col.faint, 3);
+    line([[x + 112, top], [x + 112, y]], col.faint, 3);
+    // mug
+    line([[x + 100, top - 2], [x + 100, top - 20], [x + 116, top - 20], [x + 116, top - 2]], col.faint, 2.6);
+
+    // laptop
+    line([[x + 18, top - 2], [x + 72, top - 2]], col.fg, 4);
+    ctx.save();
+    ctx.translate(x + 72, top - 3);
+    ctx.rotate(-1.28);
+    ctx.fillStyle = working ? col.accent : col.surface;
+    ctx.strokeStyle = col.fg;
+    ctx.lineWidth = 3;
+    roundRect(0, -6, 56, 10, 3);
+    ctx.fill();
+    ctx.stroke();
+    ctx.restore();
+    if (working) {
+      // glow + little "code" lines floating up
+      ctx.globalAlpha = 0.18;
+      ctx.fillStyle = col.accent;
+      ctx.beginPath();
+      ctx.ellipse(x + 50, top - 30, 40, 30, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.globalAlpha = 1;
+      for (let k = 0; k < 3; k++) {
+        const p = (time * 0.9 + k / 3) % 1;
+        ctx.globalAlpha = 1 - p;
+        line([[x + 30 + k * 9, top - 60 - p * 40], [x + 42 + k * 9 + (k % 2) * 8, top - 60 - p * 40]], col.accent, 3);
+      }
+      ctx.globalAlpha = 1;
+    }
+
+    if (seated) {
+      // arm typing
+      const tap = working ? Math.sin(time * 18 + a.desk.x) * 4 : 0;
+      line([[x - 40, y - 108], [x - 14, y - 74], [x + 30, top - 8 + tap]]);
+    }
+
+    // name tag on the desk front
+    ctx.font = '500 20px "Geist Mono Variable", ui-monospace, monospace';
+    ctx.textAlign = "center";
+    ctx.fillStyle = working ? col.fg : col.faint;
+    ctx.fillText(a.name, x + 61, y + 30);
+
+    if (seated) {
+      if (a.done > 0) drawBubble(x - 44, y - 175, "✓ done", false);
+      else if (working) drawBubble(x - 44, y - 175, a.verb, true);
+      else if (a.queue.length) drawBubble(x - 44, y - 175, "next up…", false);
+    }
+  }
+
+  function drawWalker(a: Agent) {
+    const { x, y, facing } = a;
+    const swing = Math.sin(a.step) * 14;
+    const lift = Math.abs(Math.cos(a.step)) * 3;
+    // legs
+    line([[x, y - 55], [x + swing, y]]);
+    line([[x, y - 55], [x - swing, y]]);
+    // torso
+    ctx.fillStyle = col.bg;
+    ctx.strokeStyle = col.fg;
+    ctx.lineWidth = 3.2;
+    roundRect(x - 18, y - 128 - lift, 36, 76, 14);
+    ctx.fill();
+    ctx.stroke();
+    drawHead(x, y - 148 - lift, a, facing);
+    // arm holding the document out front
+    const hx = x + facing * 34;
+    line([[x, y - 112 - lift], [x + facing * 18, y - 86], [hx, y - 92]]);
+    if (a.state === "toNext") {
+      ctx.fillStyle = col.bg;
+      ctx.strokeStyle = col.accent;
+      ctx.lineWidth = 3;
+      roundRect(hx - 2 + (facing < 0 ? -26 : 0), y - 118, 28, 34, 3);
+      ctx.fill();
+      ctx.stroke();
+      line([[hx + 4 + (facing < 0 ? -26 : 0), y - 106], [hx + 20 + (facing < 0 ? -26 : 0), y - 106]], col.accent, 2.4);
+      line([[hx + 4 + (facing < 0 ? -26 : 0), y - 97], [hx + 16 + (facing < 0 ? -26 : 0), y - 97]], col.accent, 2.4);
+    }
+  }
+
+  function drawRoom() {
+    // floor line and wall
+    line([[0, 395], [1000, 395]], col.line, 3);
+    // whiteboard
+    const { x, y, w, h } = BOARD;
+    ctx.fillStyle = col.bg;
+    ctx.strokeStyle = col.fg;
+    ctx.lineWidth = 3.5;
+    roundRect(x, y, w, h, 10);
+    ctx.fill();
+    ctx.stroke();
+    line([[x + 40, y + h], [x + 20, y + h + 40]], col.faint, 3);
+    line([[x + w - 40, y + h], [x + w - 20, y + h + 40]], col.faint, 3);
+    ctx.font = '500 19px "Geist Mono Variable", ui-monospace, monospace';
+    ctx.textAlign = "left";
+    ["TO DO", "DOING", "DONE"].forEach((t, i) => {
+      ctx.fillStyle = col.faint;
+      ctx.fillText(t, x + 28 + i * 160, y + 40);
+      if (i) line([[x + 10 + i * 160, y + 18], [x + 10 + i * 160, y + h - 18]], col.line, 2);
+    });
+    for (const c of cards) {
+      const doing = c.col === 1;
+      ctx.fillStyle = doing ? col.accent : c.col === 2 ? col.surface : col.bg;
+      ctx.strokeStyle = doing ? col.accent : col.faint;
+      ctx.lineWidth = 2;
+      roundRect(c.x, c.y, 120, 30, 6);
+      ctx.fill();
+      ctx.stroke();
+      ctx.fillStyle = doing ? col.bg : col.faint;
+      ctx.fillText(c.col === 2 ? `✓ task ${c.id}` : `task ${c.id}`, c.x + 12, c.y + 21);
+    }
+    // plant
+    line([[905, 395], [895, 330], [945, 330], [935, 395]], col.faint, 3);
+    for (const [dx, dy] of [[-30, -60], [0, -85], [28, -65], [-14, -40], [16, -40]]) {
+      ctx.strokeStyle = col.accent;
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.moveTo(920, 330);
+      ctx.quadraticCurveTo(920 + dx * 0.3, 330 + dy * 0.6, 920 + dx, 330 + dy);
+      ctx.stroke();
+    }
+    // clock
+    ctx.strokeStyle = col.fg;
+    ctx.lineWidth = 3;
+    ctx.beginPath();
+    ctx.arc(110, 150, 38, 0, Math.PI * 2);
+    ctx.stroke();
+    const m = time * 0.8, hr = time * 0.07;
+    line([[110, 150], [110 + Math.sin(m) * 26, 150 - Math.cos(m) * 26]], col.fg, 2.6);
+    line([[110, 150], [110 + Math.sin(hr) * 17, 150 - Math.cos(hr) * 17]], col.fg, 3.4);
+  }
+
+  function draw() {
+    ctx.setTransform(1, 0, 0, 1, 0, 0);
+    ctx.clearRect(0, 0, 1000, 1000);
+    ctx.lineCap = "round";
+    ctx.lineJoin = "round";
+    drawRoom();
+    // painter's order: things lower on screen are in front
+    const items: { y: number; draw: () => void }[] = [];
+    agents.forEach((a) => items.push({ y: a.desk.y, draw: () => drawDesk(a) }));
+    agents
+      .filter((a) => a.state === "toNext" || a.state === "back")
+      .forEach((a) => items.push({ y: a.y + 0.5, draw: () => drawWalker(a) }));
+    items.sort((p, q) => p.y - q.y).forEach((it) => it.draw());
+  }
+
+  function tick(now: number) {
+    frame = requestAnimationFrame(tick);
+    const dt = Math.min(now - last, 50) / 1000;
+    last = now;
+    update(dt);
+    draw();
+  }
+
+  function run() {
+    cancelAnimationFrame(frame);
+    readColors();
+    if (still.matches) draw();
+    else if (visible) {
+      last = performance.now();
+      frame = requestAnimationFrame(tick);
+    }
+  }
+
+  button.addEventListener("click", () => {
+    addTask();
+    if (still.matches) draw();
+  });
+  new IntersectionObserver(([entry]) => {
+    visible = entry.isIntersecting;
+    run();
+  }).observe(canvas);
+  still.addEventListener("change", run);
+  document.addEventListener("themechange", () => {
+    readColors();
+    draw();
+  });
+
+  // start with a couple of tasks already moving
+  addTask();
+  addTask();
+  agents[2].queue.push(nextId);
+  cards.push({ id: nextId, col: 1, x: 0, y: 0 });
+  Object.assign(cards[cards.length - 1], cardTarget(cards[cards.length - 1]));
+  nextId++;
+  readColors();
+  draw();
+  document.fonts?.ready.then(draw);
+</script>

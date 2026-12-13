@@ -1,105 +1,129 @@
+// All site content lives here. Edit this file and push — the site rebuilds itself.
+
 export const siteConfig = {
-  name: "Samran Ali",
-  title: "Senior Mobile Application Developer",
+  firstName: "Samran",
+  lastName: "Ali",
+  role: "Mobile Application Developer & Solution Architect",
+  location: "Riyadh, Saudi Arabia",
   description:
-    "Portfolio of Samran Ali, a senior mobile developer in Riyadh building Flutter and native apps for the Saudi market.",
-  accentColor: "#1d4ed8",
+    "Samran Ali — Mobile Application Developer (Flutter & native Android/iOS) and Solution Architect (AWS) in Riyadh, focused on agentic AI.",
+
+  // Intro paragraph. Text inside **double stars** is shown in bold.
+  intro:
+    "I'm a **Mobile Application Developer** and **Solution Architect** with 9+ years of shipping production apps across Android, iOS, web, and desktop, and designing the AWS cloud systems behind them. I specialize in Flutter and native Kotlin and Swift, with apps reaching 100K+ downloads across stores and a 27% cut in AWS infrastructure costs. I'm currently focused on **agentic AI**, building LLM-powered features into real products.",
+
+  // Optional photo: put it at public/profile.jpg and set "/profile.jpg". "" shows your initials.
+  photo: "",
+
+  // Optional CV: put it at public/cv.pdf and set "/cv.pdf". "" hides the CV links.
+  cvUrl: "/cv.pdf",
+
   social: {
     email: "samraan.ali.93@gmail.com",
     linkedin: "https://linkedin.com/in/samraan-ali",
-    twitter: "", // left empty so the X/Twitter icon is hidden
-    github: "",
+    github: "https://github.com/codezero93",
   },
-  aboutMe:
-    "I'm a senior mobile developer based in Riyadh with 9 years of experience designing, building, and shipping apps for Android and iOS. At ZADIP Group I've built Flutter apps used across Saudi Arabia, including Ektefa (HR and payroll) and Cadre (jobs), each with 50K+ downloads, published on Google Play, the App Store, Huawei AppGallery, and Microsoft Store. Before that I built and published 7 native Android apps. I work across the stack, from Flutter and native Kotlin/Swift to backend services in NestJS and FastAPI, and I care about clean architecture, testing, performance, and RTL-aware apps that work well for Arabic-speaking users.",
-  skills: [
-    "Flutter",
-    "Dart",
-    "Kotlin",
-    "Swift",
-    "Provider",
-    "Bloc",
-    "Stacked (MVVM)",
-    "Clean Architecture",
-    "Firebase",
-    "Node.js",
-    "NestJS",
-    "FastAPI",
-    "PostgreSQL",
-    "REST APIs",
-    "Claude & OpenAI APIs",
-    "Codemagic CI/CD",
-    "Figma",
+
+  work: [
+    {
+      company: "ZADIP Group",
+      role: "Senior Mobile Application Developer & Solution Architect",
+      period: "Jul 2019 — Present",
+      location: "Riyadh",
+      details: [
+        "Built 5+ production Flutter apps, including Ektefa and Cadre (100K+ downloads across stores), on Google Play, the App Store, Huawei AppGallery, and Microsoft Store.",
+        "Owned Ektefa (HR and payroll) for 6+ years, growing it into connected products: Muaref, Cadre, and Nafeth.",
+        "Turned requirements from HR, payroll, and operations stakeholders into solution designs and technical specs.",
+        "Designed the AWS architecture behind the apps for availability, scale, and cost, with role-based access to sensitive payroll and patient data.",
+        "Used EC2 with Load Balancing and Auto Scaling, RDS (PostgreSQL), S3, CloudFront, VPC, IAM, and CloudWatch.",
+        "Planned backup and disaster recovery with automated RDS snapshots and Multi-AZ deployment for business continuity.",
+        "Cut AWS infrastructure costs by 27% through regular cost reviews and right-sizing of instances and storage.",
+        "Produced architecture docs (system diagrams, data flows, API contracts) to align mobile, backend, and QA teams.",
+        "Built an LLM-powered feature with the OpenAI and Claude APIs, letting users ask questions and take actions.",
+      ],
+    },
+    {
+      company: "Systems Integration",
+      role: "Mobile Application Developer (Native Android)",
+      period: "Feb 2017 — Jul 2019",
+      location: "Karachi",
+      details: [
+        "Built and published 7 native Android apps (Kotlin/Java) to Google Play, owning development and release end to end.",
+        "Integrated REST APIs, Bluetooth, GPS, Google Maps, and push notifications into enterprise workflows.",
+      ],
+    },
   ],
   projects: [
     {
-      name: "Ektefa",
+      title: "Ektefa",
+      category: "HR & Payroll",
       description:
-        "Cloud-based HR and payroll system covering payroll, attendance, leave, and employee records. 50K+ downloads; I've owned the app for 6+ years across mobile, web, and desktop.",
-      link: "https://play.google.com/store/apps/details?id=com.zadip.ektefa2&hl=en",
-      skills: ["Flutter", "Stacked", "Firebase", "REST APIs"],
-    },
-    {
-      name: "Cadre",
-      description:
-        "Job-hunting platform connecting candidates directly with employers that use Ektefa. 50K+ downloads.",
-      link: "https://play.google.com/store/apps/details?id=com.zadip.cadre&hl=en",
-      skills: ["Flutter", "Firebase", "REST APIs"],
-    },
-    {
-      name: "Muaref QR",
-      description:
-        "QR and Bluetooth check-in and attendance system on mobile, web, and kiosk tablets, integrated with the Ektefa ecosystem.",
-      link: "https://apps.apple.com/app/id1506494945",
-      skills: ["Flutter", "BLE", "NestJS"],
-    },
-    {
-      name: "Nafeth",
-      description:
-        "Vehicle management and rental solution built as a Flutter desktop application, published on the Microsoft Store.",
-      link: "https://apps.microsoft.com/detail/9pk20ph53l2v",
-      skills: ["Flutter Desktop", "Windows"],
-    },
-    {
-      name: "Kafy",
-      description:
-        "Healthcare appointment platform with separate Patient and Doctor apps, including booking and scheduling flows.",
-      skills: ["Flutter", "Firebase"],
-    },
-  ],
-  experience: [
-    {
-      company: "ZADIP Group, Riyadh",
-      title: "Senior Mobile Application Developer",
-      dateRange: "Jul 2019 - Present",
-      bullets: [
-        "Designed and built 5+ production Flutter apps, including Ektefa and Cadre (each 50K+ downloads), published across Google Play, the App Store, Huawei AppGallery, and Microsoft Store.",
-        "Owned the Ektefa HR and payroll app for 6+ years, growing it into an ecosystem of connected products (Muaref attendance, Cadre jobs).",
-        "Shipped apps on 3 platforms (mobile, web, and Windows/macOS desktop) from a single shared Flutter codebase.",
-        "Developed NestJS backend services and REST APIs, including a kiosk device-provisioning service using the Google Android Management API.",
-        "Integrated REST APIs, Firebase, Google Maps, and QR/Bluetooth attendance, with role-based access for sensitive payroll and patient data.",
-        "Led the full lifecycle from Figma design through Codemagic CI/CD to store submission.",
+        "Cloud HR system for payroll, attendance, leave, and employee records, used by companies across Saudi Arabia. 50K+ downloads; I've led the app for over six years.",
+      // Phone screenshots (portrait) go in public/projects/. Up to 2 are shown in phone frames.
+      screenshots: [] as string[], // e.g. ["/projects/ektefa-1.png", "/projects/ektefa-2.png"]
+      image: "", // for wide images instead (desktop/web apps), e.g. "/projects/nafeth.png"
+      href: "https://play.google.com/store/apps/details?id=com.zadip.ektefa2&hl=en",
+      links: [
+        { label: "Google Play", href: "https://play.google.com/store/apps/details?id=com.zadip.ektefa2&hl=en" },
+        { label: "App Store", href: "https://apps.apple.com/sa/app/ektefa-v2/id1479858808" },
       ],
     },
     {
-      company: "Systems Integration, Karachi",
-      title: "Mobile Application Developer (Native Android)",
-      dateRange: "Feb 2017 - Jul 2019",
-      bullets: [
-        "Built and published 7 native Android apps (Kotlin/Java) to Google Play, owning development and release end to end.",
-        "Built client-server apps with REST APIs and JSON parsing for real-time enterprise data.",
-        "Implemented Bluetooth, GPS, and hardware-level communication to integrate peripheral devices.",
+      title: "Cadre",
+      category: "Jobs",
+      description:
+        "Job-hunting app that connects candidates directly with employers already on Ektefa. 50K+ downloads.",
+      screenshots: [] as string[],
+      image: "",
+      href: "https://play.google.com/store/apps/details?id=com.zadip.cadre&hl=en",
+      links: [
+        { label: "Google Play", href: "https://play.google.com/store/apps/details?id=com.zadip.cadre&hl=en" },
+        { label: "App Store", href: "https://apps.apple.com/sa/app/%D9%83%D8%A7%D8%AF%D8%B1-%D9%84%D9%84%D8%AA%D9%88%D8%B8%D9%8A%D9%81/id1534710311" },
       ],
     },
-  ],
-  education: [
     {
-      school: "Iqra University, Karachi",
-      degree: "Bachelors of Science in Computer Science",
-      dateRange: "2013 - 2017",
-      achievements: [
-        "Coursework: Data Structures & Algorithms, Artificial Intelligence, Design & Analysis of Algorithms",
+      title: "Muaref QR",
+      category: "Attendance",
+      description:
+        "QR and Bluetooth check-in on phones, the web, and wall-mounted kiosk tablets that broadcast as iBeacons, tied into the Ektefa ecosystem.",
+      screenshots: [] as string[],
+      image: "",
+      href: "https://muaref.sa",
+      links: [
+        { label: "Google Play", href: "https://play.google.com/store/apps/details?id=com.zadip.muaref_qr3" },
+        { label: "App Store", href: "https://apps.apple.com/app/id1506494945" },
       ],
     },
+    {
+      title: "Nafeth",
+      category: "Vehicle rental",
+      description:
+        "Vehicle management and rental software built as a Flutter desktop app.",
+      screenshots: [] as string[],
+      image: "",
+      href: "https://apps.microsoft.com/detail/9pk20ph53l2v",
+      links: [{ label: "Microsoft Store", href: "https://apps.microsoft.com/detail/9pk20ph53l2v" }],
+    },
   ],
+
+  expertise: [
+    ["Flutter & native mobile", "Flutter and Dart across mobile, web, and desktop, with Kotlin and Swift where the platform needs it. MVVM and Clean Architecture, with Bloc and Provider for state management."],
+    ["Solution architecture", "Designing systems end to end on AWS for availability, scale, security, and cost: EC2, Load Balancing, Auto Scaling, RDS, S3, CloudFront, VPC, IAM, and CloudWatch."],
+    ["Agentic AI", "Building AI agents that break a goal into steps, call tools and APIs, and act on real data, using LangChain with the Claude and OpenAI APIs. I ground their answers with RAG over vector databases and have shipped LLM features inside a production app."],
+    ["Backend & data", "Node.js, NestJS, and FastAPI services and REST APIs, with PostgreSQL, MySQL, MongoDB, and vector databases."],
+    ["DevOps & delivery", "Docker, Git, and CI/CD with Codemagic and GitHub Actions, taking apps from commit to Google Play, the App Store, and Microsoft Store."],
+  ],
+
+  // Add your AWS certification here once you pass, e.g.
+  // { name: "AWS Certified Solutions Architect – Associate", note: "Issued December 2026", status: "", href: "https://www.credly.com/badges/..." }
+  certifications: [] as { name: string; note: string; status: string; href: string }[],
+
+  education:
+    "I hold a BSc in Computer Science from Iqra University, Karachi, and work in English, Arabic, and Urdu.",
+
+  openSource: {
+    name: "scrollable_form",
+    href: "https://pub.dev/packages/scrollable_form",
+    text: "a Flutter package that scrolls a form to its first invalid field.",
+  },
 };
