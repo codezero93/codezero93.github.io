@@ -3,14 +3,14 @@
 export const siteConfig = {
   firstName: "Samran",
   lastName: "Ali",
-  role: "Mobile Application Developer & Solution Architect",
+  role: "Mobile, Cloud & DevOps Engineer",
   location: "Riyadh, Saudi Arabia",
   description:
-    "Samran Ali — Mobile Application Developer (Flutter & native Android/iOS) and Solution Architect (AWS) in Riyadh, focused on agentic AI.",
+    "Samran Ali — Mobile, Cloud & DevOps Engineer in Riyadh. Flutter and native apps, AWS and Kubernetes, focused on agentic AI.",
 
   // Intro paragraph. Text inside **double stars** is shown in bold.
   intro:
-    "I'm a **Mobile Application Developer** and **Solution Architect** with 9+ years of shipping production apps across Android, iOS, web, and desktop, and designing the AWS cloud systems behind them. I specialize in Flutter and native Kotlin and Swift, with apps reaching 100K+ downloads across stores and a 27% cut in AWS infrastructure costs. I'm currently focused on **agentic AI**, building LLM-powered features into real products.",
+    "I'm a **Mobile, Cloud & DevOps Engineer** with 9+ years in software engineering. I build iOS and Android apps in Flutter, Kotlin, and Swift, and run production infrastructure on **AWS** with Kubernetes, Terraform, and CI/CD. I'm currently focused on **agentic AI**, building LLM-powered features into real products.",
 
   // Optional photo: put it at public/profile.jpg and set "/profile.jpg". "" shows your initials.
   photo: "",
@@ -27,18 +27,24 @@ export const siteConfig = {
   work: [
     {
       company: "ZADIP Group",
-      role: "Senior Mobile Application Developer & Solution Architect",
-      period: "Jul 2019 — Present",
+      role: "Cloud & DevOps Engineer",
+      period: "Sep 2023 — Present",
       location: "Riyadh",
       details: [
-        "Built 5+ production Flutter apps, including Ektefa and Cadre (100K+ downloads across stores), on Google Play, the App Store, Huawei AppGallery, and Microsoft Store.",
-        "Owned Ektefa (HR and payroll) for 6+ years, growing it into connected products: Muaref, Cadre, and Nafeth.",
-        "Turned requirements from HR, payroll, and operations stakeholders into solution designs and technical specs.",
-        "Designed the AWS architecture behind the apps for availability, scale, and cost, with role-based access to sensitive payroll and patient data.",
-        "Used EC2 with Load Balancing and Auto Scaling, RDS (PostgreSQL), S3, CloudFront, VPC, IAM, and CloudWatch.",
-        "Planned backup and disaster recovery with automated RDS snapshots and Multi-AZ deployment for business continuity.",
-        "Cut AWS infrastructure costs by 27% through regular cost reviews and right-sizing of instances and storage.",
-        "Produced architecture docs (system diagrams, data flows, API contracts) to align mobile, backend, and QA teams.",
+        "Run 5 production Kubernetes clusters (Amazon EKS and Alibaba Cloud ACK) hosting 36 applications.",
+        "Cut AWS infrastructure costs by 27% by right-sizing EC2 and removing unused resources.",
+        "Built CI/CD pipelines with Jenkins, GitHub Actions, Docker, and Amazon ECR, and manage infrastructure with Terraform.",
+        "Run a 1 TB SQL Server with tested restores that recover the full database in about 35 minutes.",
+      ],
+    },
+    {
+      company: "ZADIP Group",
+      role: "Senior Mobile Application Developer",
+      period: "Jul 2019 — Aug 2023",
+      location: "Riyadh",
+      details: [
+        "Built and released Ektefa, Cadre, Muaref, and Nafeth in Flutter, Kotlin, and Swift, with 100K+ combined downloads.",
+        "Released to Google Play, the App Store, Huawei AppGallery, and Microsoft Store through Codemagic CI/CD.",
         "Built an LLM-powered feature with the OpenAI and Claude APIs, letting users ask questions and take actions.",
       ],
     },
@@ -48,8 +54,7 @@ export const siteConfig = {
       period: "Feb 2017 — Jul 2019",
       location: "Karachi",
       details: [
-        "Built and published 7 native Android apps (Kotlin/Java) to Google Play, owning development and release end to end.",
-        "Integrated REST APIs, Bluetooth, GPS, Google Maps, and push notifications into enterprise workflows.",
+        "Built and published 7 native Android apps (Kotlin/Java) to Google Play.",
       ],
     },
   ],
@@ -58,7 +63,7 @@ export const siteConfig = {
       title: "Ektefa",
       category: "HR & Payroll",
       description:
-        "Cloud HR system for payroll, attendance, leave, and employee records, used by companies across Saudi Arabia. 50K+ downloads; I've led the app for over six years.",
+        "HR and payroll app covering salaries, attendance, leave, and employee records.",
       // Phone screenshots (portrait) go in public/projects/. Up to 2 are shown in phone frames.
       screenshots: [] as string[], // e.g. ["/projects/ektefa-1.png", "/projects/ektefa-2.png"]
       image: "", // for wide images instead (desktop/web apps), e.g. "/projects/nafeth.png"
@@ -72,7 +77,7 @@ export const siteConfig = {
       title: "Cadre",
       category: "Jobs",
       description:
-        "Job-hunting app that connects candidates directly with employers already on Ektefa. 50K+ downloads.",
+        "Job-hunting platform connecting candidates directly with employers that use Ektefa.",
       screenshots: [] as string[],
       image: "",
       href: "https://play.google.com/store/apps/details?id=com.zadip.cadre&hl=en",
@@ -98,7 +103,7 @@ export const siteConfig = {
       title: "Nafeth",
       category: "Vehicle rental",
       description:
-        "Vehicle management and rental software built as a Flutter desktop app.",
+        "Vehicle management and rental system built as a Flutter desktop app.",
       screenshots: [] as string[],
       image: "",
       href: "https://apps.microsoft.com/detail/9pk20ph53l2v",
@@ -107,11 +112,10 @@ export const siteConfig = {
   ],
 
   expertise: [
-    ["Flutter & native mobile", "Flutter and Dart across mobile, web, and desktop, with Kotlin and Swift where the platform needs it. MVVM and Clean Architecture, with Bloc and Provider for state management."],
-    ["Solution architecture", "Designing systems end to end on AWS for availability, scale, security, and cost: EC2, Load Balancing, Auto Scaling, RDS, S3, CloudFront, VPC, IAM, and CloudWatch."],
-    ["Agentic AI", "Building AI agents that break a goal into steps, call tools and APIs, and act on real data, using LangChain with the Claude and OpenAI APIs. I ground their answers with RAG over vector databases and have shipped LLM features inside a production app."],
-    ["Backend & data", "Node.js, NestJS, and FastAPI services and REST APIs, with PostgreSQL, MySQL, MongoDB, and vector databases."],
-    ["DevOps & delivery", "Docker, Git, and CI/CD with Codemagic and GitHub Actions, taking apps from commit to Google Play, the App Store, and Microsoft Store."],
+    ["Flutter & native mobile", "Flutter and Dart across mobile, web, and desktop, with Kotlin and Swift where the platform needs it."],
+    ["Cloud & DevOps", "AWS, Kubernetes (EKS), Terraform, and CI/CD with Jenkins and GitHub Actions."],
+    ["Agentic AI", "AI agents that plan steps, call tools and APIs, and act on real data, using LangChain with the Claude and OpenAI APIs and RAG over vector databases."],
+    ["Backend & data", "Node.js and FastAPI services, with PostgreSQL, SQL Server, MongoDB, and Redis."],
   ],
 
   // Add your AWS certification here once you pass, e.g.
